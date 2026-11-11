@@ -17,7 +17,7 @@ function Sidebar({
   switchToHistory,
   onResizeStart,
   onResizeKeyboard,
-  showAccountSettings,
+  showAccountSettings = true,
 }: {
   links: NavLink[];
   expanded: boolean;
@@ -30,7 +30,7 @@ function Sidebar({
   switchToHistory: boolean;
   onResizeStart: (e: React.MouseEvent<HTMLElement>) => void;
   onResizeKeyboard: (direction: 'shrink' | 'grow') => void;
-  showAccountSettings: boolean;
+  showAccountSettings?: boolean;
 }) {
   return (
     <>

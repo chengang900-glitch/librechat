@@ -21,6 +21,7 @@ const renderLink = (title: string | null) =>
       isSmallScreen={false}
       isHovered={false}
       isSharedBadgeVisible={false}
+      isUnseen={false}
       localize={localize}
     >
       <span data-testid="conversation-icon" />
@@ -43,6 +44,7 @@ describe('ConvoLink', () => {
         isSmallScreen={false}
         isHovered={false}
         isSharedBadgeVisible={false}
+        isUnseen={false}
         localize={localize}
       >
         <span data-testid="conversation-icon" />
