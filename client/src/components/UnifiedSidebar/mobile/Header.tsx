@@ -26,6 +26,7 @@ function Header({
   switchToHistory,
   onLeaveInsights,
   routeActiveId,
+  showAccountSettings = true,
 }: {
   links: NavLink[];
   expanded: boolean;
@@ -34,6 +35,7 @@ function Header({
   switchToHistory: boolean;
   onLeaveInsights?: () => void;
   routeActiveId?: string;
+  showAccountSettings?: boolean;
 }) {
   const localize = useLocalize();
   const toggleSidebarAriaKey = useShortcutAriaKey('toggleSidebar');
@@ -81,9 +83,11 @@ function Header({
         routeActiveId={routeActiveId}
       />
       <NewChat onNewChat={onNewChat} switchToHistory={switchToHistory} />
-      <Suspense fallback={<Skeleton className="size-9 rounded-lg" />}>
-        <AccountSettings collapsed />
-      </Suspense>
+      {showAccountSettings && (
+        <Suspense fallback={<Skeleton className="size-9 rounded-lg" />}>
+          <AccountSettings collapsed />
+        </Suspense>
+      )}
     </div>
   );
 }

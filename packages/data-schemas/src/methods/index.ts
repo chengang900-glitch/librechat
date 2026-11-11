@@ -210,6 +210,7 @@ import {
 /* Config */
 import { createConfigMethods, type ConfigMethods } from './config';
 import { createPrincipalMethods, type PrincipalMethods } from './principal';
+import { createPortalMethods, type PortalMethods } from './portal';
 import {
   createMCPAuthorityMethods,
   MCPAuthorityProofError,
@@ -326,7 +327,8 @@ export type AllMethods = SubagentContentMethods &
   ConfigMethods &
   PrincipalMethods &
   MCPAuthorityMethods &
-  InsightsMethods;
+  InsightsMethods &
+  PortalMethods;
 
 /** Dependencies injected from the api layer into createMethods */
 export interface CreateMethodsDeps {
@@ -580,6 +582,7 @@ export function createMethods(
     ...createMCPAuthorityMethods(mongoose),
     /* Insights */
     ...createInsightsMethods(mongoose),
+    ...createPortalMethods(mongoose),
   };
 }
 
@@ -681,6 +684,7 @@ export type {
   MCPAuthorityConfigSourceDocument,
   MCPAuthorityCredentialSourceDocument,
   InsightsMethods,
+  PortalMethods,
 };
 
 export { recordAgentEventActorReceiptMetric, setAgentEventActorReceiptMetricObserver };

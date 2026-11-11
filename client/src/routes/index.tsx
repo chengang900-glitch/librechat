@@ -8,6 +8,13 @@ import {
   TwoFactorSetupScreen,
   RequestPasswordReset,
 } from '~/components/Auth';
+import {
+  PortalAdmin,
+  PortalApps,
+  PortalDataCenter,
+  PortalKnowledgeCenter,
+  PortalSettings,
+} from '~/portal';
 import { OAuthSuccess, OAuthError } from '~/components/OAuth';
 import { AuthContextProvider } from '~/hooks/AuthContext';
 import { importWithRecovery } from '~/lib/assets/lazy';
@@ -146,6 +153,30 @@ export const router = createBrowserRouter(
                 {
                   path: 'search',
                   element: <Search />,
+                },
+                {
+                  path: 'portal/apps',
+                  element: <PortalApps />,
+                },
+                {
+                  path: 'portal/data',
+                  element: <PortalDataCenter />,
+                },
+                {
+                  path: 'portal/knowledge',
+                  element: <PortalKnowledgeCenter />,
+                },
+                {
+                  path: 'portal/admin/groups',
+                  element: <PortalAdmin section="groups" />,
+                },
+                {
+                  path: 'portal/admin/apps',
+                  element: <PortalAdmin section="apps" />,
+                },
+                {
+                  path: 'portal/admin/settings/portal',
+                  element: <PortalSettings />,
                 },
                 {
                   path: 'prompts',

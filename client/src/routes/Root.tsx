@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, startTransition } from 'react';
 import { useRecoilValue } from 'recoil';
-import { Outlet } from 'react-router-dom';
 import { useMediaQuery } from '@librechat/client';
+import { Outlet, useLocation } from 'react-router-dom';
 import {
   useFileMap,
   useAgentsMap,
@@ -49,6 +49,7 @@ import ChatSettingsProvider from './ChatSettings';
 import { useHealthCheck } from '~/data-provider';
 import Settings from '~/components/Nav/Settings';
 import { Banner } from '~/components/Banners';
+import { PortalTopNav } from '~/portal';
 import store from '~/store';
 
 /** Isolates the unseen-reply subscription so its updates re-render only this node, not `Root`. */
@@ -80,6 +81,8 @@ function KeyboardShortcutsProvider() {
 function RootLayout() {
   const [showTerms, setShowTerms] = useState(false);
   const [bannerHeight, setBannerHeight] = useState(0);
+  const location = useLocation();
+  const isPortalRoute = location.pathname.startsWith('/portal/');
   /** Shared with the drawer so the two agree on the breakpoint-transition frame. */
   const {
     isSmallScreen,
@@ -127,7 +130,7 @@ function RootLayout() {
     /** Auth gates the whole tree below (`return null`), so the swipe surfaces
      * only exist once authenticated — enabling earlier would attach to
      * nothing and never re-run when they mount. */
-    enabled: isSmallScreen && isAuthenticated,
+    enabled: isSmallScreen && isAuthenticated && !isPortalRoute,
     open: sidebarExpanded,
     onOpenChange: handleDrawerOpenChange,
   });
@@ -175,6 +178,9 @@ function RootLayout() {
     return null;
   }
 
+  const portalEnabled = config?.portal?.enabled === true;
+  const portalNavigationHeight = portalEnabled ? 56 : 0;
+
   return (
     <CodeHighlightThrottleContext.Provider value={highlightThrottleMs}>
       <SetConvoProvider>
@@ -183,7 +189,11 @@ function RootLayout() {
             <AgentsMapContext.Provider value={agentsMap}>
               <PromptGroupsProvider>
                 <Banner onHeightChange={setBannerHeight} />
-                <div className="flex" style={{ height: `calc(100dvh - ${bannerHeight}px)` }}>
+                {portalEnabled && config?.portal && <PortalTopNav config={config.portal} />}
+                <div
+                  className="flex"
+                  style={{ height: `calc(100dvh - ${bannerHeight + portalNavigationHeight}px)` }}
+                >
                   <div
                     className="relative z-0 flex h-full w-full overflow-hidden"
                     /** Drawer width also defines the uncovered dismiss strip. */
@@ -198,10 +208,13 @@ function RootLayout() {
                     {/* The drawer stops being painted once it is closed and
                         settled, so it needs the same travel window the scrim and
                         the pane's `inert` read. */}
-                    <UnifiedSidebar
-                      isSliding={isSliding}
-                      switchToHistory={newChatSwitchToHistory}
-                    />
+                    {!isPortalRoute && (
+                      <UnifiedSidebar
+                        isSliding={isSliding}
+                        switchToHistory={newChatSwitchToHistory}
+                        showAccountSettings={!portalEnabled}
+                      />
+                    )}
                     <div
                       ref={paneRef}
                       data-testid="app-pane"
@@ -214,7 +227,11 @@ function RootLayout() {
                        *  the closing transition outlives it at the other end, so
                        *  `isSliding` covers the travel `sidebarExpanded` brackets
                        *  too late and drops too early. */
-                      inert={isSmallScreen && (sidebarExpanded || isSliding) ? '' : undefined}
+                      inert={
+                        !isPortalRoute && isSmallScreen && (sidebarExpanded || isSliding)
+                          ? ''
+                          : undefined
+                      }
                     >
                       <MCPAppsPolicyProvider
                         startupConfig={config}
@@ -231,14 +248,16 @@ function RootLayout() {
                       the deferred flip has not committed yet. Once expanded
                       lands, a full-width drawer covers it, so keeping it
                       mounted would only expose a duplicate dismiss control. */}
-                    {isSmallScreen && (drawerStrip || (isSliding && !sidebarExpanded)) && (
-                      <MobileDrawerScrim
-                        expanded={sidebarExpanded}
-                        isSliding={isSliding}
-                        prefersReducedMotion={prefersReducedMotion}
-                        onClick={onScrimClick}
-                      />
-                    )}
+                    {!isPortalRoute &&
+                      isSmallScreen &&
+                      (drawerStrip || (isSliding && !sidebarExpanded)) && (
+                        <MobileDrawerScrim
+                          expanded={sidebarExpanded}
+                          isSliding={isSliding}
+                          prefersReducedMotion={prefersReducedMotion}
+                          onClick={onScrimClick}
+                        />
+                      )}
                   </div>
                 </div>
               </PromptGroupsProvider>

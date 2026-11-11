@@ -45,6 +45,24 @@ export const health = () => `${BASE_URL}/health`;
 export const user = () => `${BASE_URL}/api/user`;
 export const userPreferences = () => `${user()}/preferences`;
 
+const portalRoot = `${BASE_URL}/api/portal`;
+const portalAdminRoot = `${BASE_URL}/api/admin/portal`;
+export const portalCatalog = () => `${portalRoot}/catalog`;
+export const portalFavorite = (appId: string) =>
+  `${portalRoot}/favorites/${encodeURIComponent(appId)}`;
+export const portalLaunch = (appId: string) =>
+  `${portalRoot}/apps/${encodeURIComponent(appId)}/launch`;
+export const portalAdminCatalog = () => `${portalAdminRoot}/catalog`;
+export const portalAdminSettings = () => `${portalAdminRoot}/settings`;
+export const portalAdminLogo = (type: 'company' | 'portal') =>
+  `${portalAdminRoot}/settings/logo/${type}`;
+export const portalAdminGroups = () => `${portalAdminRoot}/groups`;
+export const portalAdminGroup = (groupId: string) =>
+  `${portalAdminRoot}/groups/${encodeURIComponent(groupId)}`;
+export const portalAdminApps = () => `${portalAdminRoot}/apps`;
+export const portalAdminApp = (appId: string) =>
+  `${portalAdminRoot}/apps/${encodeURIComponent(appId)}`;
+
 export const balance = () => `${BASE_URL}/api/balance`;
 
 export const userPlugins = () => `${BASE_URL}/api/user/plugins`;

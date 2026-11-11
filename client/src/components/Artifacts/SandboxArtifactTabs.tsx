@@ -8,15 +8,19 @@ import useArtifactProps from '~/hooks/Artifacts/useArtifactProps';
 import { useArtifactCode } from '~/Providers/EditorContext';
 import { ArtifactCodeEditor } from './ArtifactCodeEditor';
 import { ArtifactPreview } from './ArtifactPreview';
+import { HtmlArtifactPreview } from './HtmlArtifactPreview';
 import { useShareContext } from '~/Providers';
+import { isHtmlArtifactType } from '~/utils/artifacts';
 
 export default function SandboxArtifactTabs({
   artifact,
   previewRef,
+  previewRevision = 0,
   isSharedConvo,
 }: {
   artifact: Artifact;
   previewRef: React.MutableRefObject<SandpackPreviewRef>;
+  previewRevision?: number;
   isSharedConvo?: boolean;
 }) {
   const { shareId } = useShareContext();
@@ -35,6 +39,7 @@ export default function SandboxArtifactTabs({
   const editedCode = useArtifactCode(artifact.id);
 
   const { files, fileKey, template, sharedProps, deriveFiles } = useArtifactProps({ artifact });
+  const isHtmlArtifact = isHtmlArtifactType(artifact.type);
 
   /* An artifact whose preview entry is derived from its source needs the whole
    * set rebuilt from the editor text; `ArtifactPreview` can only swap the file
@@ -59,16 +64,27 @@ export default function SandboxArtifactTabs({
         />
       </Tabs.Content>
 
-      <Tabs.Content value="preview" className="h-full w-full grow overflow-hidden" tabIndex={-1}>
-        <ArtifactPreview
-          files={previewFiles}
-          fileKey={fileKey}
-          template={template}
-          previewRef={previewRef}
-          sharedProps={sharedProps}
-          currentCode={editedCode}
-          startupConfig={resolvedStartupConfig}
-        />
+      <Tabs.Content
+        value="preview"
+        className="h-full w-full grow overflow-hidden"
+        tabIndex={-1}
+      >
+        {isHtmlArtifact ? (
+          <HtmlArtifactPreview
+            html={editedCode ?? artifact.content ?? ''}
+            refreshKey={previewRevision}
+          />
+        ) : (
+          <ArtifactPreview
+            files={previewFiles}
+            fileKey={fileKey}
+            template={template}
+            previewRef={previewRef}
+            sharedProps={sharedProps}
+            currentCode={editedCode}
+            startupConfig={resolvedStartupConfig}
+          />
+        )}
       </Tabs.Content>
     </div>
   );

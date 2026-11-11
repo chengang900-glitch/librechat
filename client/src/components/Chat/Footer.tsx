@@ -20,6 +20,7 @@ type FooterProps = {
 
 type FooterStartupConfig = Pick<Partial<TStartupConfig>, 'customFooter'> & {
   interface?: Pick<NonNullable<TStartupConfig['interface']>, 'privacyPolicy' | 'termsOfService'>;
+  portal?: Pick<NonNullable<TStartupConfig['portal']>, 'enabled'>;
 };
 
 /**
@@ -100,6 +101,10 @@ function Footer({ className, startupConfig, configuredOnly = false }: FooterProp
       localize('com_ui_latest_footer');
   const mainContent = configuredFooter ?? genericFooter;
   const mainContentParts = mainContent === '' ? [] : mainContent.split('|');
+
+  if (config?.portal?.enabled === true) {
+    return null;
+  }
 
   const mainContentRender = mainContentParts.map((text, index) => (
     <React.Fragment key={`main-content-part-${index}`}>

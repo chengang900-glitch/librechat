@@ -13,6 +13,7 @@ ARG BUILD_DATE=
 FROM node:24.22.1-alpine AS base-min
 ARG NPM_CI_TIMEOUT_SECONDS=1500
 ARG NPM_CI_ATTEMPTS=2
+ARG NPM_REGISTRY=https://registry.npmjs.org/
 RUN apk upgrade --no-cache
 RUN apk add --no-cache bash jemalloc
 # Set environment variable to use jemalloc
@@ -22,7 +23,9 @@ ENV SCARF_ANALYTICS=false
 
 WORKDIR /app
 RUN apk --no-cache add curl
-RUN npm config set fetch-retry-maxtimeout 600000 && \
+RUN npm config set registry "$NPM_REGISTRY" && \
+    npm config set replace-registry-host npmjs && \
+    npm config set fetch-retry-maxtimeout 600000 && \
     npm config set fetch-retries 5 && \
     npm config set fetch-retry-mintimeout 15000
 COPY package*.json ./
@@ -132,7 +135,7 @@ COPY --from=data-provider-build /app/packages/data-provider/dist ./packages/data
 COPY --from=data-schemas-build /app/packages/data-schemas/dist ./packages/data-schemas/dist
 COPY --from=api-package-build /app/packages/api/dist ./packages/api/dist
 COPY --from=client-build /app/client/dist ./client/dist
-COPY --from=client-build /app/client/public/mcp-sandbox.html ./client/public/mcp-sandbox.html
+COPY --from=client-build /app/client/public ./client/public
 # Propagate build metadata into runtime env so /api/config can expose it.
 # Declared here (after the heavy install/copy steps) so that commit/date
 # changing on every CI run does not bust the cache for those layers.

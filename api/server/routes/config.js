@@ -20,6 +20,7 @@ const {
   isPasskeyEnabled,
   buildPreLoginInterface,
   resolveMaxPasskeysPerUser,
+  buildPortalStartupConfig,
   resolveCodeEnvironmentMoveCapabilities,
   resolveCodeWorkspaceInheritanceCapability,
   resolveCodeEnvironmentTransitionVersion,
@@ -39,6 +40,7 @@ const { hasCapability, getHeldCapabilities } = require('~/server/middleware/role
 const { getLdapConfig } = require('~/server/services/Config/ldap');
 const { getRumConfig } = require('~/server/services/Config/rum');
 const { getAppConfig } = require('~/server/services/Config/app');
+const db = require('~/models');
 
 const router = express.Router();
 const emailLoginEnabled =
@@ -362,6 +364,19 @@ router.get('/', async function (req, res) {
       fileUploadSseEnabled: isEnabled(process.env.FILE_UPLOAD_SSE_ENABLED),
       endpointsDropParamsMap: endpointsDropParamsMap,
     };
+
+    let portalSettings = null;
+    if (isEnabled(process.env.PORTAL_ENABLED)) {
+      try {
+        portalSettings = await db.getPortalSettings();
+      } catch (error) {
+        logger.warn(`[config] Portal settings unavailable: ${error.message}`);
+      }
+    }
+    const portal = buildPortalStartupConfig(process.env, req.user.role, portalSettings);
+    if (portal) {
+      payload.portal = portal;
+    }
 
     const webSearch = buildWebSearchConfig(appConfig);
     if (webSearch) {

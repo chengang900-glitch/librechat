@@ -6,6 +6,7 @@ export * from './config';
 export * from './footer';
 export * from './theme';
 export * from './themes';
+export * from './portal';
 export * from './langchain';
 export * from './filters';
 export * from './file-config';

@@ -16,6 +16,8 @@ import { createCodeEnvironmentModel } from './codeEnvironment';
 import { createSkillDeletionModel } from './skillDeletion';
 import { createAgentCategoryModel } from './agentCategory';
 import { createResourceLockModel } from './resourceLock';
+import { createPortalFavoriteModel } from './portal/favorite';
+import { createPortalGroupModel } from './portal/group';
 import { createChatProjectModel } from './chatProject';
 import { createAgentApiKeyModel } from './agentApiKey';
 import { createTransactionModel } from './transaction';
@@ -25,6 +27,8 @@ import { createPluginAuthModel } from './pluginAuth';
 import { createSharedLinkModel } from './sharedLink';
 import { createAccessRoleModel } from './accessRole';
 import { createToolFavoriteModel } from './favorite';
+import { createPortalAppModel } from './portal/app';
+import { createPortalSettingsModel } from './portal/settings';
 import { createMCPServerModel } from './mcpServer';
 import { createAssistantModel } from './assistant';
 import { createSkillFileModel } from './skillFile';
@@ -99,6 +103,10 @@ export function createModels(mongoose: typeof import('mongoose')): {
   AuditLog: ReturnType<typeof createAuditLogModel>;
   Group: ReturnType<typeof createGroupModel>;
   Config: ReturnType<typeof createConfigModel>;
+  PortalGroup: ReturnType<typeof createPortalGroupModel>;
+  PortalApp: ReturnType<typeof createPortalAppModel>;
+  PortalFavorite: ReturnType<typeof createPortalFavoriteModel>;
+  PortalSettings: ReturnType<typeof createPortalSettingsModel>;
   AgentTriggerDelivery: ReturnType<typeof createAgentTriggerDeliveryModel>;
   AgentTriggerLaneSequence: ReturnType<typeof createAgentTriggerLaneSequenceModel>;
   AgentTriggerUserPurge: ReturnType<typeof createAgentTriggerUserPurgeModel>;
@@ -154,6 +162,10 @@ export function createModels(mongoose: typeof import('mongoose')): {
     AuditLog: createAuditLogModel(mongoose),
     Group: createGroupModel(mongoose),
     Config: createConfigModel(mongoose),
+    PortalGroup: createPortalGroupModel(mongoose),
+    PortalApp: createPortalAppModel(mongoose),
+    PortalFavorite: createPortalFavoriteModel(mongoose),
+    PortalSettings: createPortalSettingsModel(mongoose),
     AgentTriggerDelivery: createAgentTriggerDeliveryModel(mongoose),
     AgentTriggerLaneSequence: createAgentTriggerLaneSequenceModel(mongoose),
     AgentTriggerUserPurge: createAgentTriggerUserPurgeModel(mongoose),

@@ -2,7 +2,7 @@ import { useState, memo, useRef } from 'react';
 import { useSetAtom } from 'jotai';
 import { useSetRecoilState } from 'recoil';
 import * as Menu from '@ariakit/react/menu';
-import { GearIcon, Avatar } from '@librechat/client';
+import { Avatar, GearIcon, useToastContext } from '@librechat/client';
 import {
   Archive,
   ChevronRight,
@@ -98,9 +98,20 @@ function HelpSubmenu({
   );
 }
 
-function AccountSettings({ collapsed = false }: { collapsed?: boolean }) {
+type AccountSettingsProps = {
+  collapsed?: boolean;
+  onPortalLogout?: () => Promise<void>;
+  placement?: 'sidebar' | 'topbar';
+};
+
+function AccountSettings({
+  collapsed = false,
+  onPortalLogout,
+  placement = 'sidebar',
+}: AccountSettingsProps) {
   const localize = useLocalize();
   const { user, logout } = useAuthContext();
+  const { showToast } = useToastContext();
   const { data: startupConfig } = useGetStartupConfig();
   const { privacyPolicyUrl, termsOfServiceUrl } = policyUrls(startupConfig);
   const setShowSettings = useSetAtom(settingsOpenAtom);
@@ -108,12 +119,36 @@ function AccountSettings({ collapsed = false }: { collapsed?: boolean }) {
   const setFilesDialogTrigger = useSetAtom(filesDialogTriggerAtom);
   const setShowShortcutsDialog = useSetRecoilState(store.showShortcutsDialog);
   const [showArchived, setShowArchived] = useState(false);
+  const [portalLogoutPending, setPortalLogoutPending] = useState(false);
   const accountSettingsButtonRef = useRef<HTMLButtonElement>(null);
-  /** The collapsed rail opens the menu beside it, toward the content. */
   const railSide = inlineSide(useDirection(), 'end');
+  const isTopbar = placement === 'topbar';
+  const handlePortalLogout = async () => {
+    if (!onPortalLogout || portalLogoutPending) return;
+    setPortalLogoutPending(true);
+    try {
+      await onPortalLogout();
+    } catch {
+      showToast({ message: localize('com_ui_portal_data_signout_failed'), status: 'error' });
+      setPortalLogoutPending(false);
+    }
+  };
+  let menuPlacement: 'bottom-end' | 'right-end' | 'left-end' | undefined;
+  let transformOrigin = 'bottom';
+  let translate = '0 -4px';
+
+  if (isTopbar) {
+    menuPlacement = 'bottom-end';
+    transformOrigin = 'right top';
+    translate = '0 4px';
+  } else if (collapsed) {
+    menuPlacement = `${railSide}-end`;
+    transformOrigin = `${railSide === 'right' ? 'left' : 'right'} bottom`;
+    translate = `${railSide === 'right' ? 4 : -4}px 0`;
+  }
 
   return (
-    <Menu.MenuProvider placement={collapsed ? `${railSide}-end` : undefined}>
+    <Menu.MenuProvider placement={menuPlacement}>
       <Menu.MenuButton
         ref={accountSettingsButtonRef}
         aria-label={localize('com_nav_account_settings')}
@@ -139,10 +174,8 @@ function AccountSettings({ collapsed = false }: { collapsed?: boolean }) {
         portal
         className="popover-ui z-[125] w-[min(19.0625rem,90vw)] md:w-[min(15.25rem,90vw)]"
         style={{
-          transformOrigin: collapsed
-            ? `${railSide === 'right' ? 'left' : 'right'} bottom`
-            : 'bottom',
-          translate: collapsed ? `${railSide === 'right' ? 4 : -4}px 0` : '0 -4px',
+          transformOrigin,
+          translate,
         }}
       >
         <div className="text-text-secondary ms-3 me-2 py-2 text-sm" role="note">
@@ -183,10 +216,21 @@ function AccountSettings({ collapsed = false }: { collapsed?: boolean }) {
           {localize('com_nav_settings')}
         </Menu.MenuItem>
         <Menu.MenuSeparator className="bg-surface-hover -mx-1 my-1 h-px border-0" />
-        <Menu.MenuItem onClick={() => logout()} className="select-item text-sm">
-          <LogOut className="icon-md" aria-hidden="true" />
-          {localize('com_nav_log_out')}
-        </Menu.MenuItem>
+        {onPortalLogout ? (
+          <Menu.MenuItem
+            onClick={() => void handlePortalLogout()}
+            disabled={portalLogoutPending}
+            className="select-item text-sm"
+          >
+            <LogOut className="icon-md" aria-hidden="true" />
+            {localize('com_ui_portal_data_signout')}
+          </Menu.MenuItem>
+        ) : (
+          <Menu.MenuItem onClick={() => logout()} className="select-item text-sm">
+            <LogOut className="icon-md" aria-hidden="true" />
+            {localize('com_nav_log_out')}
+          </Menu.MenuItem>
+        )}
       </Menu.Menu>
       {showArchived && (
         <ArchivedChatsModal

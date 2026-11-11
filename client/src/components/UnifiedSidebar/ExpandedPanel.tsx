@@ -129,6 +129,7 @@ function ExpandedPanel({
   onNavigate,
   onLeaveInsights,
   switchToHistory,
+  showAccountSettings = true,
 }: {
   links: NavLink[];
   expanded?: boolean;
@@ -137,6 +138,7 @@ function ExpandedPanel({
   onNavigate?: () => void;
   onLeaveInsights?: () => void;
   switchToHistory: boolean;
+  showAccountSettings?: boolean;
 }) {
   const localize = useLocalize();
   const tooltipSide = inlineSide(useDirection(), 'end');
@@ -194,11 +196,13 @@ function ExpandedPanel({
         ))}
       </div>
 
-      <div className="mt-auto">
-        <Suspense fallback={<Skeleton className="h-9 w-9 rounded-lg" />}>
-          <AccountSettings collapsed />
-        </Suspense>
-      </div>
+      {showAccountSettings && (
+        <div className="mt-auto">
+          <Suspense fallback={<Skeleton className="h-9 w-9 rounded-lg" />}>
+            <AccountSettings collapsed />
+          </Suspense>
+        </div>
+      )}
     </div>
   );
 }

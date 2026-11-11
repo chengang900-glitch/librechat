@@ -106,6 +106,9 @@ export enum QueryKeys {
   skillStates = 'skillStates',
   /* General user favorites */
   favorites = 'favorites',
+  portalCatalog = 'portalCatalog',
+  portalAdminCatalog = 'portalAdminCatalog',
+  portalAdminSettings = 'portalAdminSettings',
   /* Scheduled chats */
   schedules = 'schedules',
   scheduleMCPConsent = 'scheduleMCPConsent',
@@ -198,6 +201,8 @@ export enum MutationKeys {
    *  another instance of itself — the pane is remounted when it changes hosts. */
   editArtifact = 'editArtifact',
   convoPin = 'convoPin',
+  portalFavorite = 'portalFavorite',
+  portalAdmin = 'portalAdmin',
   archiveAllConversations = 'archiveAllConversations',
   createSchedule = 'createSchedule',
   updateSchedule = 'updateSchedule',

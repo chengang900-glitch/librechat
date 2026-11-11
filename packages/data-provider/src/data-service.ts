@@ -1,4 +1,15 @@
-import type { AxiosResponse } from 'axios';
+import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import type {
+  CreatePortalAppInput,
+  CreatePortalGroupInput,
+  TPortalAdminCatalog,
+  TPortalCatalog,
+  TPortalLaunchResponse,
+  TPortalSettings,
+  UpdatePortalSettingsInput,
+  UpdatePortalAppInput,
+  UpdatePortalGroupInput,
+} from './portal';
 import type {
   TTracePage,
   TTracePageParams,
@@ -1955,4 +1966,74 @@ export function revokeScheduleMCPConsent(id: string, expectedRevision: string): 
   return request.deleteWithOptions(endpoints.scheduleMCPConsent(id), {
     data: { expectedRevision },
   });
+}
+
+export function getPortalCatalog(): Promise<TPortalCatalog> {
+  return request.get(endpoints.portalCatalog());
+}
+
+export function getPortalIcon(url: string): Promise<AxiosResponse<Blob>> {
+  return request.getResponse<Blob>(url, { responseType: 'blob' });
+}
+
+export function addPortalFavorite(appId: string): Promise<void> {
+  return request.put(endpoints.portalFavorite(appId));
+}
+export function removePortalFavorite(appId: string): Promise<void> {
+  return request.delete(endpoints.portalFavorite(appId));
+}
+
+export function launchPortalApp(appId: string): Promise<TPortalLaunchResponse> {
+  return request.post(endpoints.portalLaunch(appId));
+}
+
+export function getPortalAdminCatalog(): Promise<TPortalAdminCatalog> {
+  return request.get(endpoints.portalAdminCatalog());
+}
+
+export function getPortalAdminSettings(): Promise<TPortalSettings> {
+  return request.get(endpoints.portalAdminSettings());
+}
+
+export function updatePortalAdminSettings(
+  input: UpdatePortalSettingsInput,
+): Promise<TPortalSettings> {
+  return request.put(endpoints.portalAdminSettings(), input);
+}
+
+export function uploadPortalLogo(
+  type: 'company' | 'portal',
+  input: FormData,
+): Promise<TPortalSettings> {
+  return request.postMultiPart(endpoints.portalAdminLogo(type), input);
+}
+
+export function createPortalGroup(input: CreatePortalGroupInput): Promise<void> {
+  return request.post(endpoints.portalAdminGroups(), input);
+}
+
+export function updatePortalGroup(id: string, input: UpdatePortalGroupInput): Promise<void> {
+  return request.patch(endpoints.portalAdminGroup(id), input);
+}
+
+export function deletePortalGroup(id: string): Promise<void> {
+  return request.delete(endpoints.portalAdminGroup(id));
+}
+
+export function createPortalApp(input: CreatePortalAppInput | FormData): Promise<void> {
+  if (typeof FormData !== 'undefined' && input instanceof FormData) {
+    return request.postMultiPart(endpoints.portalAdminApps(), input);
+  }
+  return request.post(endpoints.portalAdminApps(), input);
+}
+
+export function updatePortalApp(id: string, input: UpdatePortalAppInput | FormData): Promise<void> {
+  if (typeof FormData !== 'undefined' && input instanceof FormData) {
+    return request.patchMultiPart(endpoints.portalAdminApp(id), input);
+  }
+  return request.patch(endpoints.portalAdminApp(id), input);
+}
+
+export function deletePortalApp(id: string): Promise<void> {
+  return request.delete(endpoints.portalAdminApp(id));
 }

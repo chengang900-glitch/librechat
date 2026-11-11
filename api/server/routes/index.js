@@ -44,10 +44,14 @@ const user = require('./user');
 const mcp = require('./mcp');
 const rum = require('./rum');
 const insights = require('./insights');
+const portal = require('./portal');
+const adminPortal = require('./admin/portal');
 
 module.exports = {
   pullRequests,
   insights,
+  portal,
+  adminPortal,
   rum,
   mcp,
   auth,

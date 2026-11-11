@@ -54,11 +54,13 @@ function SidebarChatProvider({ children }: { children: ReactNode }) {
 function UnifiedSidebar({
   isSliding = false,
   switchToHistory,
+  showAccountSettings = true,
 }: {
   isSliding?: boolean;
   /** The user's "new chat returns to the chat list" preference. App-global
    *  shell state the sidebar only reads, so the host passes it in. */
   switchToHistory: boolean;
+  showAccountSettings?: boolean;
 }) {
   const localize = useLocalize();
   const location = useLocation();
@@ -250,6 +252,7 @@ function UnifiedSidebar({
       <SidebarChatProvider>
         <ActivePanelProvider>
           <MobileHeader
+            showAccountSettings={showAccountSettings}
             links={links}
             expanded={expanded}
             onClose={handleCollapse}
@@ -306,6 +309,7 @@ function UnifiedSidebar({
             switchToHistory={switchToHistory}
             onResizeStart={handleResizeStart}
             onResizeKeyboard={handleResizeKeyboard}
+            showAccountSettings={showAccountSettings}
           />
         </aside>
       </ActivePanelProvider>
