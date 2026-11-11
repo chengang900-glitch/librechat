@@ -2649,6 +2649,7 @@
   "com_ui_portal_data_retry": "Retry",
   "com_ui_portal_data_secure": "The data workspace requires a same-origin HTTP or HTTPS /metabase/ address.",
   "com_ui_portal_data_signout": "Sign out of the portal",
+  "com_ui_portal_process_assets_demo": "流程资产",
   "com_ui_portal_data_signout_failed": "Sign-out could not be completed. Retry before switching accounts.",
   "com_ui_portal_data_unavailable": "The data workspace is unavailable. Retry or contact your administrator.",
   "com_ui_portal_knowledge_external": "The knowledge center is hosted on a different origin. Open it in a new tab.",

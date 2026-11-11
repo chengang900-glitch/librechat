@@ -13,6 +13,7 @@ import {
   PortalApps,
   PortalDataCenter,
   PortalKnowledgeCenter,
+  PortalProcessAssets,
   PortalSettings,
 } from '~/portal';
 import { OAuthSuccess, OAuthError } from '~/components/OAuth';
@@ -165,6 +166,10 @@ export const router = createBrowserRouter(
                 {
                   path: 'portal/knowledge',
                   element: <PortalKnowledgeCenter />,
+                },
+                {
+                  path: 'portal/process',
+                  element: <PortalProcessAssets />,
                 },
                 {
                   path: 'portal/admin/groups',
